@@ -1,5 +1,7 @@
 # Cat vs Dog Classification
 
+![CI](https://github.com/moorthy00/catvsdog/actions/workflows/ci.yml/badge.svg)
+
 Transfer-learning deep learning project that classifies images as cats or dogs.
 
 ## Contents

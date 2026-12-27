@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate notebooks and compile code cells
+        run: |
+          python - <<'PY'
+          import glob, json
+          for path in sorted(glob.glob("**/*.ipynb", recursive=True)):
+              nb = json.load(open(path, encoding="utf-8"))
+              for cell in nb.get("cells", []):
+                  if cell.get("cell_type") != "code":
+                      continue
+                  src = "".join(cell.get("source", []))
+                  lines = [l for l in src.splitlines() if not l.strip().startswith(("!", "%"))]
+                  compile("\n".join(lines), path, "exec")
+              print("OK", path)
+          PY
